@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class EthioLiveApp extends StatelessWidget {
@@ -32,12 +33,12 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
 
-  final List<String> titles = [
-    'Home',
-    'Explore',
-    'Create',
-    'Notifications',
-    'Profile',
+  final List<Widget> pages = const [
+    HomeFeed(),
+    SimplePage(title: 'Explore', icon: Icons.explore),
+    CreatePage(),
+    SimplePage(title: 'Notifications', icon: Icons.notifications),
+    SimplePage(title: 'Profile', icon: Icons.person),
   ];
 
   @override
@@ -47,10 +48,7 @@ class _MainScreenState extends State<MainScreen> {
         backgroundColor: const Color(0xFF101010),
         title: const Text(
           'ETHIO Live',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -63,24 +61,12 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       ),
-      body: selectedIndex == 0
-          ? const HomeFeed()
-          : Center(
-              child: Text(
-                titles[selectedIndex],
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+      body: pages[selectedIndex],
       bottomNavigationBar: NavigationBar(
         backgroundColor: const Color(0xFF181818),
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
+          setState(() => selectedIndex = index);
         },
         destinations: const [
           NavigationDestination(
@@ -117,8 +103,8 @@ class HomeFeed extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
-        const Text(
+      children: const [
+        Text(
           'WATCH • CREATE • CONNECT',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -127,54 +113,115 @@ class HomeFeed extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 20),
-        Container(
-          height: 190,
-          decoration: BoxDecoration(
-            color: const Color(0xFF242424),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.play_circle_outline,
-                  color: Colors.redAccent,
-                  size: 65,
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Welcome to ETHIO Live',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 6),
-                Text('Your community. Your videos.'),
-              ],
-            ),
-          ),
+        SizedBox(height: 20),
+        VideoPlaceholder(
+          title: 'Welcome to ETHIO Live',
+          icon: Icons.play_circle_outline,
         ),
-        const SizedBox(height: 24),
-        const Text(
+        SizedBox(height: 20),
+        Text(
           'Discover videos',
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 12),
-        const VideoPlaceholder(
+        VideoPlaceholder(
           title: 'Your video feed will appear here',
           icon: Icons.video_library_outlined,
         ),
-        const VideoPlaceholder(
+        VideoPlaceholder(
           title: 'Connect with your community',
           icon: Icons.people_outline,
         ),
       ],
+    );
+  }
+}
+
+class CreatePage extends StatelessWidget {
+  const CreatePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const Text(
+          'Create something new',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 24),
+        CreateOption(
+          icon: Icons.edit,
+          title: 'Create Post',
+          subtitle: 'Write a text post',
+          onTap: () => showMessage(context, 'Create Post'),
+        ),
+        CreateOption(
+          icon: Icons.photo,
+          title: 'Upload Photo',
+          subtitle: 'Share a photo',
+          onTap: () => showMessage(context, 'Upload Photo'),
+        ),
+        CreateOption(
+          icon: Icons.video_library,
+          title: 'Upload Video',
+          subtitle: 'Share a video',
+          onTap: () => showMessage(context, 'Upload Video'),
+        ),
+      ],
+    );
+  }
+}
+
+class CreateOption extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const CreateOption({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFF202020),
+      child: ListTile(
+        leading: Icon(icon, color: Colors.redAccent, size: 30),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class SimplePage extends StatelessWidget {
+  final String title;
+  final IconData icon;
+
+  const SimplePage({
+    super.key,
+    required this.title,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 60, color: Colors.redAccent),
+          const SizedBox(height: 12),
+          Text(title, style: const TextStyle(fontSize: 24)),
+        ],
+      ),
     );
   }
 }
@@ -194,9 +241,16 @@ class VideoPlaceholder extends StatelessWidget {
     return Card(
       color: const Color(0xFF202020),
       child: ListTile(
-        leading: Icon(icon, color: Colors.redAccent, size: 30),
+        leading: Icon(icon, color: Colors.redAccent),
         title: Text(title),
       ),
     );
   }
 }
+
+void showMessage(BuildContext context, String title) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('$title feature is coming soon')),
+  );
+}
+
