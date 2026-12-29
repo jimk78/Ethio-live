@@ -1,14 +1,14 @@
 
 import 'package:flutter/material.dart';
 
-class EthioLiveApp extends StatelessWidget {
-  const EthioLiveApp({super.key});
+class ShikshikApp extends StatelessWidget {
+  const ShikshikApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'ETHIO Live',
+      title: 'SHIKSHIK',
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
@@ -47,7 +47,7 @@ class _MainScreenState extends State<MainScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF101010),
         title: const Text(
-          'ETHIO Live',
+          'SHIKSHIK',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -105,7 +105,7 @@ class HomeFeed extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: const [
         Text(
-          'WATCH • CREATE • CONNECT',
+          'WATCH • CREATE • CONNECT • EARN',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.redAccent,
@@ -115,7 +115,7 @@ class HomeFeed extends StatelessWidget {
         ),
         SizedBox(height: 20),
         VideoPlaceholder(
-          title: 'Welcome to ETHIO Live',
+          title: 'Welcome to SHIKSHIK',
           icon: Icons.play_circle_outline,
         ),
         SizedBox(height: 20),
