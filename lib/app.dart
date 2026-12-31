@@ -1,6 +1,8 @@
 
-
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
 
 class ShikshikApp extends StatelessWidget {
   const ShikshikApp({super.key});
@@ -33,17 +35,28 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
+  final List<String> videos = [];
 
-  final List<Widget> pages = const [
-    HomeFeed(),
-    SimplePage(title: 'Explore', icon: Icons.explore),
-    CreatePage(),
-    SimplePage(title: 'Notifications', icon: Icons.notifications),
-    SimplePage(title: 'Profile', icon: Icons.person),
-  ];
+  void addVideo(String path) {
+    setState(() {
+      videos.insert(0, path);
+      selectedIndex = 0;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      HomeFeed(videos: videos),
+      const SimplePage(title: 'Explore', icon: Icons.explore),
+      CreatePage(onVideoSelected: addVideo),
+      const SimplePage(
+        title: 'Notifications',
+        icon: Icons.notifications,
+      ),
+      const SimplePage(title: 'Profile', icon: Icons.person),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFF101010),
@@ -98,14 +111,16 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 class HomeFeed extends StatelessWidget {
-  const HomeFeed({super.key});
+  final List<String> videos;
+
+  const HomeFeed({super.key, required this.videos});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: const [
-        Text(
+      children: [
+        const Text(
           'WATCH • CREATE • CONNECT • EARN',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -114,21 +129,25 @@ class HomeFeed extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 20),
-        VideoPlaceholder(
-          title: 'Welcome to SHIKSHIK',
-          icon: Icons.play_circle_outline,
-        ),
-        SizedBox(height: 20),
-        Text(
+        const SizedBox(height: 20),
+        if (videos.isEmpty)
+          const VideoPlaceholder(
+            title: 'Welcome to SHIKSHIK',
+            icon: Icons.play_circle_outline,
+          )
+        else
+          ...videos.map((path) => VideoCard(path: path)),
+        const SizedBox(height: 20),
+        const Text(
           'Discover videos',
           style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
         ),
-        VideoPlaceholder(
-          title: 'Your video feed will appear here',
-          icon: Icons.video_library_outlined,
-        ),
-        VideoPlaceholder(
+        if (videos.isEmpty)
+          const VideoPlaceholder(
+            title: 'Your video feed will appear here',
+            icon: Icons.video_library_outlined,
+          ),
+        const VideoPlaceholder(
           title: 'Connect with your community',
           icon: Icons.people_outline,
         ),
@@ -138,7 +157,23 @@ class HomeFeed extends StatelessWidget {
 }
 
 class CreatePage extends StatelessWidget {
-  const CreatePage({super.key});
+  final ValueChanged<String> onVideoSelected;
+
+  const CreatePage({
+    super.key,
+    required this.onVideoSelected,
+  });
+
+  Future<void> pickVideo(BuildContext context) async {
+    final picker = ImagePicker();
+    final file = await picker.pickVideo(
+      source: ImageSource.gallery,
+    );
+
+    if (file != null) {
+      onVideoSelected(file.path);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,10 +200,89 @@ class CreatePage extends StatelessWidget {
         CreateOption(
           icon: Icons.video_library,
           title: 'Upload Video',
-          subtitle: 'Share a video',
-          onTap: () => showMessage(context, 'Upload Video'),
+          subtitle: 'Choose a video from your phone',
+          onTap: () => pickVideo(context),
         ),
       ],
+    );
+  }
+}
+
+class VideoCard extends StatefulWidget {
+  final String path;
+
+  const VideoCard({super.key, required this.path});
+
+  @override
+  State<VideoCard> createState() => _VideoCardState();
+}
+
+class _VideoCardState extends State<VideoCard> {
+  late final VideoPlayerController controller;
+  bool ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = VideoPlayerController.file(File(widget.path));
+    initializeVideo();
+  }
+
+  Future<void> initializeVideo() async {
+    try {
+      await controller.initialize();
+      if (mounted) {
+        setState(() => ready = true);
+      }
+    } catch (error) {
+      debugPrint('Video error: $error');
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFF202020),
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        children: [
+          if (ready)
+            AspectRatio(
+              aspectRatio: controller.value.aspectRatio,
+              child: VideoPlayer(controller),
+            )
+          else
+            const SizedBox(
+              height: 220,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          if (ready)
+            IconButton(
+              icon: Icon(
+                controller.value.isPlaying
+                    ? Icons.pause_circle
+                    : Icons.play_circle,
+                size: 40,
+                color: Colors.redAccent,
+              ),
+              onPressed: () {
+                setState(() {
+                  if (controller.value.isPlaying) {
+                    controller.pause();
+                  } else {
+                    controller.play();
+                  }
+                });
+              },
+            ),
+        ],
+      ),
     );
   }
 }
