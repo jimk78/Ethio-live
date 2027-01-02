@@ -1,5 +1,4 @@
-
-name: ethio_live
+name: shikshik
 description: SHIKSHIK - A new generation social media platform.
 publish_to: 'none'
 
@@ -11,7 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
   cupertino_icons: ^1.0.8
+  supabase_flutter: ^2.18.6
   video_player: ^2.10.0
   image_picker: ^1.2.1
 
